@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boundless Black 2 — Transitions de combat V32.2</title>
+<title>Boundless Black 2 — Transitions de combat V32.3</title>
 <style>
 
 :root{color-scheme:light;--bg:#f4f1ed;--paper:#fffdf9;--ink:#252d3b;--muted:#596575;--line:#dedbd5;--accent:#315f69;--accent2:#d5e5e3;--copper:#b56b49;--soft:#ece8e1}
@@ -30,12 +30,12 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var
 .gallery .tools{grid-template-columns:1fr 1fr}.gallery .tools>div:first-child{grid-column:1/-1}.gallery .grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.gallery .note{font-size:.82rem;color:var(--muted);margin:7px 0 0}.gallery .vide{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);border-radius:6px;margin-top:6px;color:var(--muted);font-size:.86rem}.gallery .results{font-size:.86rem;color:var(--muted)}@media(max-width:760px){.gallery .grille{grid-template-columns:1fr 1fr}}@media(max-width:480px){.gallery .grille{grid-template-columns:1fr}}
 </style></head>
 <body><main>
-<header class="intro"><p class="eyebrow">Patch communautaire <span>V32.2 · 84 rencontres</span></p>
+<header class="intro"><p class="eyebrow">Patch communautaire <span>V32.3 · 84 rencontres</span></p>
 <h1>Boundless Black 2<span>Transitions de combat</span></h1></header>
 <section class="panel patcher" aria-labelledby="patch-heading">
 <h2 id="patch-heading">Appliquer le patch</h2>
-<p>Versions françaises 1.0.9, 1.0.10 et 1.1.0 · Détection automatique de la ROM</p>
-<p class="save-note"><strong>Repars d’une ROM sans patch de transitions,</strong> même si tu avais déjà la V32 ou la V32.1 : la V32.2 ne s’applique pas par-dessus. Si tu utilises le patch musical (OST), applique-le avant celui-ci. Aucun son de transition ne continue une fois la transition terminée. Aucun bruitage ajouté : les transitions à verre brisé (Zacian, Zamazenta, Palkia, Diancie, Necrozma, Koraidon, Terapagos) jouent le son de l’intro de Viridium déjà présent dans le jeu, et la banque audio n’est pas modifiée. Garde une copie de ta ROM et de ta sauvegarde.</p>
+<p>Versions 1.0.9, 1.0.10 et 1.1.0, française ou autre langue · Détection automatique de la ROM</p>
+<p class="save-note"><strong>Repars d’une ROM sans patch de transitions,</strong> même si tu avais déjà la V32 ou la V32.1 : la V32.3 ne s’applique pas par-dessus. Si tu utilises le patch musical (OST), applique-le avant celui-ci. Aucun son de transition ne continue une fois la transition terminée. Aucun bruitage ajouté : les transitions à verre brisé (Zacian, Zamazenta, Palkia, Diancie, Necrozma, Koraidon, Terapagos) jouent le son de l’intro de Viridium déjà présent dans le jeu, et la banque audio n’est pas modifiée. Garde une copie de ta ROM et de ta sauvegarde.</p>
 <div id="drop" class="picker"><p>Dépose ta ROM .nds ici</p><input id="file" type="file" accept=".nds" aria-label="Choisir la ROM"></div>
 <div class="actions"><button id="apply" disabled>Créer la ROM patchée</button><a id="link" class="button" hidden>Télécharger la ROM patchée</a></div>
 <p id="status" role="status">Tout se passe sur ton appareil. Ta ROM d’origine est conservée.</p>
@@ -49,7 +49,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0;color:var
 <div><label for="set">Sélection</label><select id="set"><option value="">Tous</option><option value="L">Légendaires</option><option value="F">Fabuleux</option><option value="U">Ultra-Chimères</option><option value="new">Nouveautés de la V32</option></select></div></div>
 <p id="count" class="results" role="status"></p><div id="grid" class="grille"></div>
 <p class="footnote">Sans transition, à ta demande : Phione, Manaphy, Type:0, Silvallié, Cosmog, Cosmovum, Meltan, Melmetal, Wushours, Shifours. Les formes Paradoxe ne sont pas officiellement légendaires : aucune transition ne leur est ajoutée.</p></section>
-<footer>Boundless Black 2 · Transitions V32.2 · Projet communautaire non officiel</footer></main>
+<footer>Boundless Black 2 · Transitions V32.3 · Projet communautaire non officiel</footer></main>
 
 <script>
 
@@ -434,7 +434,7 @@ const up=(n,m)=>Math.ceil(n/m)*m;
 
 async function romState(g){
  const head=await read(g.slice(0,4096)),fat=u32of(head,72);
- check(u32of(head,12)===0x45574d49&&u32of(head,76)===5296&&fat+5296<=g.size,'Structure NDS non reconnue : il faut la version française (1.0.9, 1.0.10 ou 1.1.0).');
+ check(u32of(head,12)===0x45574d49&&u32of(head,76)===5296&&fat+5296<=g.size,'Structure NDS non reconnue : il faut Boundless Black 2 en version 1.0.9, 1.0.10 ou 1.1.0.');
  const tab=await read(g.slice(fat,fat+5296)),ranges=Array.from({length:662},(_,id)=>({id,s:u32of(tab,id*8),e:u32of(tab,id*8+4)}));
  check(ranges.every(r=>r.e>=r.s&&r.e<=g.size),'Table de fichiers invalide.');
  const e36=await read(g.slice(ranges[36].s,ranges[36].e));
@@ -522,7 +522,23 @@ function distance(a,b){
  }
  return prev[b.length]
 }
+// Liste des noms, quelle que soit la langue : en alphabet latin, Dialga et Victini gardent le même nom.
+// Rend null si aucune liste n'est lisible (japonais, coréen…) : on se sert alors des numéros internes.
+async function speciesNamesAll(f,ranges){
+ const r=ranges(await romFileId(f,'a/0/0/2')),narc=await read(f.slice(r.s,r.e));
+ check(String.fromCharCode(...narc.subarray(0,4))==='NARC','Archive de textes non reconnue.');
+ let best=null;
+ for(const file of narcFiles(narc)){
+  const t=textEntries(file);
+  if(t&&t.length>600&&norm(t[483]||'')==='dialga'&&norm(t[494]||'')==='victini'&&(!best||t.length>best.length))best=t
+ }
+ return best
+}
 function findIds(names){
+ const byNumber=()=>({ids:v33.species.map(s=>s[3]),missing:[],guessed:[],odd:false,numbers:true});
+ if(!names)return byNumber();
+ // autre langue que le français : si assez de noms sont bien à leur numéro connu, la numérotation est la même
+ if(norm(names[1]||'')!=='bulbizarre'&&v33.species.filter(([,al,,k])=>al.some(a=>norm(a)===norm(names[k]||''))).length>=20)return byNumber();
  check(norm(names[483]||'')==='dialga','La liste des noms de la ROM n’est pas celle attendue. Aucun fichier créé.');
  const clean=names.map(norm),list=v33.species;
  // 0. numéro interne connu de Boundless, si le nom écrit à cette place ressemble bien à l’attendu
@@ -568,8 +584,8 @@ async function patch32(f,notify=()=>{}){
  notify('Lecture de la ROM…');
  let st=await romState(f),g=f,first=null;
  check(await soundIntact(f,st.ranges[346]),'Cette ROM a reçu un ancien patch de transitions qui coupe tout le son. Repars de ta ROM d’avant les patchs de transitions (avec le patch musical si tu l’utilises). Ta sauvegarde reste bonne.');
- check(!st.done,'La V32.2 est déjà installée sur cette ROM.');
- check(!st.old,'Cette ROM a reçu une version précédente (V32 ou V32.1). Repars de ta ROM d’avant les patchs de transitions (avec le patch musical si tu l’utilises), puis applique cette V32.2. Ta sauvegarde reste bonne.');
+ check(!st.done,'La V32.3 (mêmes transitions que la V32.2) est déjà installée sur cette ROM.');
+ check(!st.old,'Cette ROM a reçu une version précédente (V32 ou V32.1). Repars de ta ROM d’avant les patchs de transitions (avec le patch musical si tu l’utilises), puis applique cette V32.3. Ta sauvegarde reste bonne.');
  const ready=async s=>s.v317&&await outside(f.slice(s.ranges[463].s,s.ranges[463].e))===v32.full;
  if(!await ready(st)){
   notify('Installation des transitions de base (V31.7)…');
@@ -578,7 +594,7 @@ async function patch32(f,notify=()=>{}){
  check(st.v317,'Le moteur obtenu n’est pas celui attendu. Aucun fichier créé.');
  const ver=st.v317,e=v33.eng[ver],ranges=st.ranges;
  notify('Lecture des noms des Pokémon…');
- const names=await speciesNames(g,id=>ranges[id]),{ids,missing,guessed,odd}=findIds(names);
+ const names=await speciesNamesAll(g,id=>ranges[id]),{ids,missing,guessed,odd,numbers}=findIds(names);
  notify('Préparation du moteur…');
  const full=st.full.slice();
  for(const [at,s] of e.delta)full.set(b64(s),at);
@@ -653,7 +669,7 @@ async function patch32(f,notify=()=>{}){
  const son=ranges[346],src=(await romState(f)).ranges[346];
  check(fin.ranges[346].s===src.s&&fin.ranges[346].e===src.e&&son.s===src.s,'La banque audio a changé de place.');
  for(let i=src.s;i<src.e;i+=8*MB){const q=Math.min(i+8*MB,src.e);check(await hash(f.slice(i,q))===await hash(out.slice(i,q)),'La banque audio a été modifiée. Aucun fichier créé.')}
- return {out,ver,missing,guessed,odd,moved,ids,at36,at463,first:!!first}
+ return {out,ver,missing,guessed,odd,numbers,moved,ids,at36,at463,first:!!first}
 }
 const input=document.getElementById('file'),submit=document.getElementById('apply'),msg=document.getElementById('status'),link=document.getElementById('link');
 let url;
@@ -662,9 +678,9 @@ input.onchange=()=>{clear();submit.disabled=!input.files.length;msg.textContent=
 submit.onclick=async()=>{
  clear();input.disabled=submit.disabled=true;
  try{
-  const {out,ver,missing,guessed,odd}=await patch32(input.files[0],s=>msg.textContent=s);
-  url=URL.createObjectURL(out);link.href=url;link.download=input.files[0].name.replace(/\.nds$/i,'').replace(/( - Transitions (?:V2[23456789]|V3\d(?:\.\d)?))+$/i,'')+' - Transitions V32.2.nds';link.hidden=false;
-  msg.textContent=ver+' vérifiée. La V32.2 est installée. La banque audio du jeu est identique à celle de ta ROM.'+(missing.length?' Attention, noms introuvables dans cette ROM (ces combats gardent leur ancienne introduction) : '+missing.join(', ')+'.':' Les 49 nouveaux Pokémon ont été trouvés dans la ROM.')+(guessed.length?' Retrouvés par leur place dans le Pokédex : '+guessed.map(g=>g.nom+' (écrit « '+g.lu+' » dans ta ROM)').join(', ')+'.':'')+(odd?' La numérotation des noms paraît inhabituelle : vérifie quelques combats.':'')
+  const {out,ver,missing,guessed,odd,numbers}=await patch32(input.files[0],s=>msg.textContent=s);
+  url=URL.createObjectURL(out);link.href=url;link.download=input.files[0].name.replace(/\.nds$/i,'').replace(/( - Transitions (?:V2[23456789]|V3\d(?:\.\d)?))+$/i,'')+' - Transitions V32.3.nds';link.hidden=false;
+  msg.textContent=(numbers?'Noms non français : les 49 nouveaux Pokémon ont été repérés par leurs numéros internes. ':'')+ver+' vérifiée. La V32.3 est installée. La banque audio du jeu est identique à celle de ta ROM.'+(missing.length?' Attention, noms introuvables dans cette ROM (ces combats gardent leur ancienne introduction) : '+missing.join(', ')+'.':' Les 49 nouveaux Pokémon ont été trouvés dans la ROM.')+(guessed.length?' Retrouvés par leur place dans le Pokédex : '+guessed.map(g=>g.nom+' (écrit « '+g.lu+' » dans ta ROM)').join(', ')+'.':'')+(odd?' La numérotation des noms paraît inhabituelle : vérifie quelques combats.':'')
  }catch(err){msg.className='err';msg.textContent=err.message}
  finally{input.disabled=false;submit.disabled=!input.files.length}
 };
